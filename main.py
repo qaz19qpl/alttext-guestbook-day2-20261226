@@ -62,6 +62,22 @@ def main():
     if written != data:
         print("read-back mismatch", file=sys.stderr)
         return 1
+    # Self-check the file as written: non-empty, valid UTF-8, both days.
+    if not written.strip():
+        print("entry.txt is empty", file=sys.stderr)
+        return 1
+    try:
+        read_back = written.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        print("entry.txt is not valid UTF-8: %s" % exc, file=sys.stderr)
+        return 1
+    for marker in ("Day 1", "Day 2"):
+        if marker not in read_back:
+            print("entry.txt missing marker: " + marker, file=sys.stderr)
+            return 1
+    if len(read_back) != len(TEXT):
+        print("entry.txt length mismatch", file=sys.stderr)
+        return 1
     print("wrote %s (%d characters)" % (path, len(TEXT)))
     return 0
 
